@@ -77,8 +77,8 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         
         self.pbar.setValue(0)
 
-        version = "Make Sector v1.1"
-        # credit_label = "Copyright (c) 2024 Imam Sibro Muhlisi"
+        version = "Make Sector v1.2"
+        # credit_label = "Copyright (c) 2026 Imam Sibro Muhlisi"
         # set label version
         self.label_version.setText(version)
         self.label_version.setStyleSheet("QLabel {color: blue;}")
