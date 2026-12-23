@@ -40,9 +40,9 @@ import csv
 # import logging
 from shutil import rmtree
 
-from PyQt5 import QtGui, QtCore
-from PyQt5.QtCore import *
-from PyQt5.QtGui import *
+from qgis.PyQt import QtGui, QtCore
+from qgis.PyQt.QtCore import *
+from qgis.PyQt.QtGui import *
 # from PyQt5 import QtGui, QtCore
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
@@ -50,6 +50,8 @@ from qgis.core import *
 from qgis.gui import *
 from qgis import processing
 from qgis.PyQt.QtCore import QVariant
+
+rng = random.SystemRandom()
 
 user_path = str(os.environ['HOME'])
 qgis_prefix = QgsApplication.prefixPath()
@@ -800,7 +802,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # activate Log tab
         self.tab_widget.setCurrentIndex(3)
 
-        self.pbar.setValue(random.randint(0,3))
+        self.pbar.setValue(rng.randint(0,3))
 
         # logging
         self.logging("Populate variable..")
@@ -834,11 +836,11 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         lyr_name = lyr.name()
         lyr_source = lyr.source()
 
-        self.pbar.setValue(random.randint(4,10))
+        self.pbar.setValue(rng.randint(4,10))
         self.logging("Calculate radius..")
 
         # for new field if using km
-        new_radius_field = f"{radius}_{random.randint(1,9)}"
+        new_radius_field = f"{radius}_{rng.randint(1,9)}"
         # if radius using column
         if radius == self.combox_rad.currentText():
             # read csv
@@ -890,7 +892,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             radius = new_radius_field
 
             # # add new field and radius in meter
-            # new_radius_field = f"{radius}_{random.randint(1,9)}"
+            # new_radius_field = f"{radius}_{rng.randint(1,9)}"
             # pr = lyr.dataProvider()
             # pr.addAttributes([QgsField(new_radius_field, QVariant.String)])
             # lyr.updateFields()
@@ -903,7 +905,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # radius = new_radius_field
 
         # logging
-        self.pbar.setValue(random.randint(11,30))
+        self.pbar.setValue(rng.randint(11,30))
         self.logging("Create wedge..")
         
         param_wedge = {}
@@ -924,7 +926,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         layer_wedge = processing.run("native:wedgebuffers", param_wedge)
 
         # logging
-        self.pbar.setValue(random.randint(31,70))
+        self.pbar.setValue(rng.randint(31,70))
         self.logging("Wedge created..")
 
         gcell_layer = QgsProject.instance().addMapLayer(layer_wedge['OUTPUT'])
@@ -984,14 +986,14 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             gcell_layer.updateFields()
 
         # logging
-        self.pbar.setValue(random.randint(71,99))
+        self.pbar.setValue(rng.randint(71,99))
         self.logging("Layer loaded..")
         
         # rename layer gcell
-        gcell_layer_new_name = f'{lyr_name}_gcell_{random.randint(1,9)}'
+        gcell_layer_new_name = f'{lyr_name}_gcell_{rng.randint(1,9)}'
         gcell_layer.setName(gcell_layer_new_name)
 
-        self.pbar.setValue(random.randint(100,100))
+        self.pbar.setValue(rng.randint(100,100))
 
         self.pbar.setValue(0)
 
@@ -1053,7 +1055,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # activate Log tab
         self.tab_widget.setCurrentIndex(3)
         
-        self.pbar.setValue(random.randint(0,15))
+        self.pbar.setValue(rng.randint(0,15))
 
         # logging
         self.logging("Populate variable circle radius..")
@@ -1098,7 +1100,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         for field in fields:
             all_fields_name.append(field.name())
         
-        self.pbar.setValue(random.randint(16,30))
+        self.pbar.setValue(rng.randint(16,30))
         self.logging("Done populate layers and fields..")
         
         radius_circle_field = 'rad_f'
@@ -1107,7 +1109,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # check for column name, if same with 'radius_circle', change new name
             for x in range(len(all_fields_name)):
                 if all_fields_name[x] == radius_circle_field:
-                    radius_circle_field = f'{radius_circle_field}_{random.randint(1,99)}'
+                    radius_circle_field = f'{radius_circle_field}_{rng.randint(1,99)}'
         
         # create empty dataframe    
         df = pd.DataFrame()
@@ -1123,7 +1125,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             path = Path(path)
             df = pd.read_csv(path)
 
-            self.pbar.setValue(random.randint(31,40))
+            self.pbar.setValue(rng.randint(31,40))
             self.logging("Layer is csv, reading by pandas..")
 
             # fix unicode if any unicode
@@ -1137,7 +1139,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             else:
                 df.loc[:, radius_circle_field] = df.apply(lambda x: (radius), axis=1)
 
-            self.pbar.setValue(random.randint(41,55))
+            self.pbar.setValue(rng.randint(41,55))
             self.logging("Add new column and overwrite..")
 
             # df.to_csv(path, index=False)
@@ -1155,7 +1157,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # remove old layer
             QgsProject.instance().removeMapLayer(layer_csv.id())
 
-            self.pbar.setValue(random.randint(56,75))
+            self.pbar.setValue(rng.randint(56,75))
             self.logging("Start processing buffer..")
 
             # load the new one
@@ -1177,7 +1179,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # process with native algo
             layer_wedge = processing.run("native:wedgebuffers", param_wedge)
             layer_vector = QgsProject.instance().addMapLayer(layer_wedge['OUTPUT'])
-            layer_new_name = f'{lyr_id_name_source[1]}_radius_{random.randint(1,99)}'
+            layer_new_name = f'{lyr_id_name_source[1]}_radius_{rng.randint(1,99)}'
             layer_vector.setName(layer_new_name)
 
             # delete radius field if using new radius field
@@ -1229,7 +1231,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # free memory
             del df
 
-            self.pbar.setValue(random.randint(76,85))
+            self.pbar.setValue(rng.randint(76,85))
             self.logging("All done, prepare clear cache..")
         
         if '@delimited' not in lyr_id_name_source[3]:
@@ -1243,7 +1245,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             # Get row value (features) from each field
             datagen = ([f[col] for col in cols] for f in layer_ogr.getFeatures())
 
-            self.pbar.setValue(random.randint(31,40))
+            self.pbar.setValue(rng.randint(31,40))
             self.logging("Layer is ogr, reading by pandas..")
 
             df = pd.DataFrame.from_records(data=datagen, columns=cols)       # coerce_float=True
@@ -1259,7 +1261,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             else:
                 df.loc[:, radius_circle_field] = df.apply(lambda x: (radius), axis=1)
 
-            self.pbar.setValue(random.randint(41,55))
+            self.pbar.setValue(rng.randint(41,55))
             self.logging("Add new column and overwrite..")
             
             # add geometry
@@ -1269,12 +1271,12 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             df = gpd.GeoDataFrame(df, crs=layer_ogr_crs, geometry='geometry')
 
             # set new name for layer
-            layer_ogr_new_name = f'{lyr_id_name_source[1]}_buffer_{random.randint(1,99)}'
+            layer_ogr_new_name = f'{lyr_id_name_source[1]}_buffer_{rng.randint(1,99)}'
 
             df_layer = QgsVectorLayer(df.to_json(), layer_ogr_new_name, "ogr")
             layer_ogr_new = QgsProject.instance().addMapLayer(df_layer)
 
-            self.pbar.setValue(random.randint(56,75))
+            self.pbar.setValue(rng.randint(56,75))
             self.logging("Start processing buffer..")
 
             # execute param
@@ -1301,7 +1303,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 # Update the fields, so the changes are recognized:
                 layer_vector_new.updateFields()
 
-            layer_new_name = f'{lyr_id_name_source[1]}_radius_{random.randint(1,99)}'
+            layer_new_name = f'{lyr_id_name_source[1]}_radius_{rng.randint(1,99)}'
             # layer_rad_new = QgsProject.instance().mapLayersByName('Buffers')[0]
             layer_vector_new.setName(layer_new_name)
             # layer_rad_new.setOpacity(0.1)  # user cannot change opacity if use this, use renderer instead
@@ -1316,10 +1318,10 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             del df
             del df_layer
 
-            self.pbar.setValue(random.randint(76,85))
+            self.pbar.setValue(rng.randint(76,85))
             self.logging("All done, prepare clear cache..")
 
-        self.pbar.setValue(random.randint(86,98))
+        self.pbar.setValue(rng.randint(86,98))
 
         # enable frame
         self.frame_main.setEnabled(True)
@@ -1330,7 +1332,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         except:
             self.logging("Warning : Cache can't be deleted.")
 
-        self.pbar.setValue(random.randint(100,100))
+        self.pbar.setValue(rng.randint(100,100))
         self.pbar.setValue(0)
         self.logging("Processing done.")
         
@@ -1379,7 +1381,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # logging
         self.logging("Run circle radius..")
 
-        self.pbar.setValue(random.randint(0,5))
+        self.pbar.setValue(rng.randint(0,5))
         self.logging("Populating variables..")
 
         # activate Log tab
@@ -1425,13 +1427,13 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         tgt_lat_lon_new = []
         for x in tgt_lat_lon:
             if x in src_field_selected:
-                tgt_lat_lon_new.append(f'{x}_right_{random.randint(1,9)}')
+                tgt_lat_lon_new.append(f'{x}_right_{rng.randint(1,9)}')
             else:
                 tgt_lat_lon_new.append(x)
         tgt_lat = tgt_lat_lon_new[0]
         tgt_lon = tgt_lat_lon_new[1]
 
-        self.pbar.setValue(random.randint(6,15))
+        self.pbar.setValue(rng.randint(6,15))
         self.logging("Executing algorithm..")
 
         # execute algorithm
@@ -1442,14 +1444,14 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         layer_hubline = processing.run("native:hublines", param_hubline)
         QgsProject.instance().addMapLayer(layer_hubline['OUTPUT'])
 
-        final_layer_name = f'spidergraph_{random.randint(1,99)}'
+        final_layer_name = f'spidergraph_{rng.randint(1,99)}'
         final_layer = QgsProject.instance().mapLayersByName('Hub lines')[0]
 
-        self.pbar.setValue(random.randint(16,40))
+        self.pbar.setValue(rng.randint(16,40))
         self.logging("Calculating line distance..")
 
         # add new field and calculate distance
-        distance_field = f"distance_bro_{random.randint(1,9)}"
+        distance_field = f"distance_bro_{rng.randint(1,9)}"
         pr = final_layer.dataProvider()
         pr.addAttributes([QgsField(distance_field, QVariant.String)])
         final_layer.updateFields()
@@ -1459,7 +1461,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 f[distance_field] = (self.measure_distance_in_meters(f[src_lat], f[src_lon], f[tgt_lat], f[tgt_lon])/1000)
                 final_layer.updateFeature(f)
         
-        self.pbar.setValue(random.randint(41,60))
+        self.pbar.setValue(rng.randint(41,60))
         self.logging(f"Deleting features more than {max_line_distance} km..")
 
         # delete features that match with max distance length
@@ -1468,7 +1470,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             features = final_layer.getFeatures()
             del_feats = []
 
-            if caps & QgsVectorDataProvider.DeleteFeatures:
+            if caps & QgsVectorDataProvider.Capability.DeleteFeatures:
                 for feature in features:
                     if feature[distance_field] != None or feature[distance_field] != '':
                         if float(feature[distance_field]) > max_line_distance:
@@ -1479,7 +1481,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             self.loggin("Can't filter line distance.")
             pass
 
-        self.pbar.setValue(random.randint(61,80))
+        self.pbar.setValue(rng.randint(61,80))
         self.logging("Prepare apply thematic..")
 
         # apply symbology categorized
@@ -1495,7 +1497,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
                 # configure a symbol layer
                 layer_style = {}
-                layer_style['color'] = '%d, %d, %d' % (randrange(0, 256), randrange(0, 256), randrange(0, 256))
+                layer_style['color'] = '%d, %d, %d' % (rng.randrange(0, 256), rng.randrange(0, 256), rng.randrange(0, 256))
                 symbol_layer = QgsSimpleFillSymbolLayer.create(layer_style)
 
                 # replace default symbol layer with the configured one
@@ -1525,7 +1527,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # rename the layer
         final_layer.setName(final_layer_name)
 
-        self.pbar.setValue(random.randint(81,90))
+        self.pbar.setValue(rng.randint(81,90))
         self.logging("Delete cache process..")
 
         # delete cache                                                           
@@ -1534,7 +1536,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         except:
             self.logging("Warning : Cache can't be deleted.")
 
-        self.pbar.setValue(random.randint(91,97))
+        self.pbar.setValue(rng.randint(91,97))
         self.logging("Almost done..")
 
         # enable frame
@@ -1543,7 +1545,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # button enable
         self.button_status('enable')
 
-        self.pbar.setValue(random.randint(100,100))
+        self.pbar.setValue(rng.randint(100,100))
         self.logging("Processing done.")
         self.pbar.setValue(0)
 
@@ -1569,7 +1571,7 @@ def main():
     app = QtGui.QApplication(sys.argv)
     form = MakeSectorDialog()
     form.show()
-    app.exec_()
+    app.exec()
 
 if __name__ == '__main__':
     main()
