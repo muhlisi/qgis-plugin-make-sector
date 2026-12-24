@@ -33,6 +33,7 @@ import math
 from math import sin, cos, sqrt, atan2, radians
 from datetime import datetime
 import random
+import unicodedata
 from random import randrange
 import sys
 # from .functions import *  # use this format to import from another file
@@ -851,13 +852,21 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 path = path.replace('file:///', '')
             path = urllib.parse.unquote(path)
             path = Path(path)
-            df = pd.read_csv(path)
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                df = pd.read_csv(f)
 
             # fix unicode if any unicode
-            for columns in df.items():
-                if 'object' in str(df[columns[0]].dtype):
-                    df[columns[0]] = df[columns[0]].str.normalize('NFKD')
-            
+            # for columns in df.items():
+            #     if 'object' in str(df[columns[0]].dtype):
+            #         df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+            exclude_cols = [layer, lat, lon, azimuth, beamwidth, radius]
+
+            for col in df.select_dtypes(include=['object']).columns:
+                if col not in exclude_cols:
+                    df[col] = df[col].apply(
+                        lambda x: unicodedata.normalize('NFKD', x) if isinstance(x, str) else x
+                    )
+
             # add new column
             if self.combox_rad_unit.currentText() == 'km':
                 df.loc[:, new_radius_field] = df.apply(lambda x: (x[radius]*1000/pembagi_radius), axis=1)
@@ -941,12 +950,21 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 path = path.replace('file:///', '')
             path = urllib.parse.unquote(path)
             path = Path(path)
-            df = pd.read_csv(path)
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                df = pd.read_csv(f)
 
             # fix unicode if any unicode
-            for columns in df.items():
-                if 'object' in str(df[columns[0]].dtype):
-                    df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+            # for columns in df.items():
+            #     if 'object' in str(df[columns[0]].dtype):
+            #         df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+
+            exclude_cols = [layer, lat, lon, azimuth, beamwidth, radius]
+            
+            for col in df.select_dtypes(include=['object']).columns:
+                if col not in exclude_cols:
+                    df[col] = df[col].apply(
+                        lambda x: unicodedata.normalize('NFKD', x) if isinstance(x, str) else x
+                    )
             
             # now delete the new column added in before
             df.drop(columns=[new_radius_field], inplace=True)
@@ -1123,15 +1141,24 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 path = path.replace('file:///', '')
             path = urllib.parse.unquote(path)
             path = Path(path)
-            df = pd.read_csv(path)
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                df = pd.read_csv(f)
 
             self.pbar.setValue(rng.randint(31,40))
             self.logging("Layer is csv, reading by pandas..")
 
             # fix unicode if any unicode
-            for columns in df.items():
-                if 'object' in str(df[columns[0]].dtype):
-                    df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+            # for columns in df.items():
+            #     if 'object' in str(df[columns[0]].dtype):
+            #         df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+
+            exclude_cols = [layer_in_combox, lat, lon, radius]
+            
+            for col in df.select_dtypes(include=['object']).columns:
+                if col not in exclude_cols:
+                    df[col] = df[col].apply(
+                        lambda x: unicodedata.normalize('NFKD', x) if isinstance(x, str) else x
+                    )
             
             # add new column
             if radius == self.radius_combox_rad.currentText():
@@ -1193,12 +1220,20 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 layer_vector.updateFields()
             
                 # also delete new radius field in source csv
-                df = pd.read_csv(path)
+                with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                    df = pd.read_csv(f)
 
                 # fix unicode if any unicode
-                for columns in df.items():
-                    if 'object' in str(df[columns[0]].dtype):
-                        df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+                # for columns in df.items():
+                #     if 'object' in str(df[columns[0]].dtype):
+                #         df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+                exclude_cols = [layer_in_combox, lat, lon, radius]
+                
+                for col in df.select_dtypes(include=['object']).columns:
+                    if col not in exclude_cols:
+                        df[col] = df[col].apply(
+                            lambda x: unicodedata.normalize('NFKD', x) if isinstance(x, str) else x
+                        )
                 
                 # drop columns
                 df.drop(columns=[radius_circle_field], inplace=True)
@@ -1251,9 +1286,16 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             df = pd.DataFrame.from_records(data=datagen, columns=cols)       # coerce_float=True
             
             # get rid of unicode
-            for columns in df.items():
-                if 'object' in str(df[columns[0]].dtype):
-                    df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+            # for columns in df.items():
+            #     if 'object' in str(df[columns[0]].dtype):
+            #         df[columns[0]] = df[columns[0]].str.normalize('NFKD')
+            exclude_cols = [layer_in_combox, lat, lon, radius]
+            
+            for col in df.select_dtypes(include=['object']).columns:
+                if col not in exclude_cols:
+                    df[col] = df[col].apply(
+                        lambda x: unicodedata.normalize('NFKD', x) if isinstance(x, str) else x
+                    )
             
             # add new column
             if radius == self.radius_combox_rad.currentText():
