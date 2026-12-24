@@ -853,7 +853,14 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             path = urllib.parse.unquote(path)
             path = Path(path)
             with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                df = pd.read_csv(f)
+                df = pd.read_csv(f, low_memory=False)
+
+            # ubah azimuth, beamwidth ke bilangan bulat, incase ada yang float
+            cols_need_tobe_int = [azimuth, beamwidth]
+            for col_int in cols_need_tobe_int:
+                df[col_int] = df[col_int].apply(
+                            lambda x: math.ceil(x) if pd.notna(x) else x
+                            )
 
             # fix unicode if any unicode
             # for columns in df.items():
@@ -951,7 +958,14 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             path = urllib.parse.unquote(path)
             path = Path(path)
             with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                df = pd.read_csv(f)
+                df = pd.read_csv(f, low_memory=False)
+
+            # ubah azimuth, beamwidth ke bilangan bulat, incase ada yang float
+            cols_need_tobe_int = [azimuth, beamwidth]
+            for col_int in cols_need_tobe_int:
+                df[col_int] = df[col_int].apply(
+                            lambda x: math.ceil(x) if pd.notna(x) else x
+                            )
 
             # fix unicode if any unicode
             # for columns in df.items():
@@ -1142,7 +1156,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             path = urllib.parse.unquote(path)
             path = Path(path)
             with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                df = pd.read_csv(f)
+                df = pd.read_csv(f, low_memory=False)
 
             self.pbar.setValue(rng.randint(31,40))
             self.logging("Layer is csv, reading by pandas..")
@@ -1221,7 +1235,7 @@ class MakeSectorDialog(QtWidgets.QDialog, FORM_CLASS):
             
                 # also delete new radius field in source csv
                 with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                    df = pd.read_csv(f)
+                    df = pd.read_csv(f, low_memory=False)
 
                 # fix unicode if any unicode
                 # for columns in df.items():
