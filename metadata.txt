@@ -21,7 +21,7 @@ repository=https://github.com/muhlisi/qgis-plugin-make-sector
 hasProcessingProvider=no
 # Uncomment the following line and add your changelog:
 changelog=
-    1.2 2026-12-23 - Remove .buildinfo file and use random.SystemRandom to resolve security scan findings. Update with Qt6 version. Minimalize encoding error.
+    1.2 2026-12-23 - Remove .buildinfo file and use random.SystemRandom to resolve security scan findings. Update with Qt6 version. Minimalize encoding error. Fix beamwidth decimal error.
     1.1 2024-08-09 - Change processing algorithm Create Sector menu to QGIS native algorithm for faster processing. Change bandwidth input box. Change name from Spider to Create Spidergraph. Auto delete additional column "rad_f" for Radius menu
 
 # Tags are comma separated with spaces allowed
